@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SubSync v3.1 — Audio/Video AI Transcriber & SRT to Motion JSON</title>
+  <title>SubSync v3.2 — WebGPU Worker AI Transcriber & SRT to Motion JSON</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -72,16 +72,19 @@
         <div>
           <div class="flex items-center gap-2">
             <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-navy leading-none">SubSync</h1>
-            <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-royal/10 text-royal">v3.1 Long Audio</span>
+            <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-royal/10 text-royal">v3.2 Worker + WebGPU</span>
           </div>
           <p class="text-[11px] sm:text-xs text-slate-500 mt-0.5 hidden sm:block">Audio/Video (MP3/WAV/MP4) &amp; SRT to Motion JSON Converter</p>
         </div>
       </div>
 
-      <div class="flex items-center gap-2.5">
+      <div class="flex items-center gap-2">
+        <span id="engine-badge" class="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-semibold text-royal bg-royal/10 border border-royal/20 px-2.5 py-1 rounded-full">
+          Worker Ready
+        </span>
         <span class="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-200/80 px-2.5 py-1 rounded-full">
           <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-          100% Client-Side • No API Key
+          100% Client-Side
         </span>
       </div>
     </div>
@@ -93,7 +96,6 @@
     <!-- Compact Settings & Audio Sync Bar -->
     <section class="bg-white rounded-2xl border border-slate-200/80 shadow-card p-4 sm:p-5">
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-4 items-end">
-        <!-- Language Code -->
         <div class="lg:col-span-2">
           <label for="lang-code" class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Language Code</label>
           <select id="lang-code" class="w-full rounded-xl border border-slate-300/90 bg-slate-50/70 px-3 py-2 text-sm font-medium text-navy focus:outline-none focus:ring-2 focus:ring-royal/30 focus:border-royal transition">
@@ -105,19 +107,16 @@
           </select>
         </div>
 
-        <!-- Speaker ID -->
         <div class="lg:col-span-2">
           <label for="speaker-id" class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Speaker ID</label>
           <input id="speaker-id" type="text" value="speaker_0" class="w-full rounded-xl border border-slate-300/90 bg-slate-50/70 px-3 py-2 text-sm font-mono text-navy focus:outline-none focus:ring-2 focus:ring-royal/30 focus:border-royal transition" />
         </div>
 
-        <!-- Speaker Name -->
         <div class="lg:col-span-2">
           <label for="speaker-name" class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Speaker Name</label>
           <input id="speaker-name" type="text" value="Speaker 0" class="w-full rounded-xl border border-slate-300/90 bg-slate-50/70 px-3 py-2 text-sm text-navy focus:outline-none focus:ring-2 focus:ring-royal/30 focus:border-royal transition" />
         </div>
 
-        <!-- Global Time Offset (ms) -->
         <div class="lg:col-span-2">
           <label for="time-offset" class="flex items-center justify-between text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">
             <span>Time Offset (ms)</span>
@@ -130,7 +129,6 @@
           </div>
         </div>
 
-        <!-- Toggles -->
         <div class="lg:col-span-4 flex flex-wrap items-center gap-2.5">
           <label class="flex-1 min-w-[140px] inline-flex items-center gap-2 cursor-pointer select-none bg-slate-50/80 border border-slate-200/90 rounded-xl px-3 py-2 hover:bg-slate-100/80 transition">
             <input id="interpolate-toggle" type="checkbox" checked class="w-4 h-4 rounded accent-royal cursor-pointer" />
@@ -144,7 +142,6 @@
         </div>
       </div>
 
-      <!-- Watermark Removal Notice Banner -->
       <div id="clean-banner" class="hidden mt-3.5 px-3.5 py-2 rounded-xl bg-amber-50 border border-amber-200/80 text-amber-800 text-xs flex items-center gap-2">
         <span class="font-bold">✨ Auto-Clean aktif:</span>
         <span id="clean-banner-text">Teks watermark terdeteksi dan otomatis dihapus agar timestamp tidak meleset.</span>
@@ -154,7 +151,7 @@
     <!-- Two-Column Workspace -->
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 items-stretch">
 
-      <!-- Left Panel: Dual Input Mode (AI Audio/Video OR SRT) -->
+      <!-- Left Panel: Dual Input Mode -->
       <section class="bg-white rounded-2xl border border-slate-200/80 shadow-card p-5 flex flex-col gap-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -162,9 +159,8 @@
               <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-navy text-white text-xs font-bold">1</span>
               Sumber Data Input
             </h2>
-            <p class="text-xs text-slate-500 mt-0.5 ml-8">Transkrip audio panjang MP3/WAV/MP4 atau import SRT</p>
+            <p class="text-xs text-slate-500 mt-0.5 ml-8">Web Worker AI (Anti-Lag) atau import SRT</p>
           </div>
-          <!-- Input Mode Switcher -->
           <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
             <button id="input-tab-ai" type="button" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-white text-navy shadow-sm transition cursor-pointer">
               AI Audio/Video
@@ -177,37 +173,49 @@
 
         <!-- MODE A: AI Audio/Video Transcriber -->
         <div id="panel-input-ai" class="flex-1 flex flex-col gap-3.5">
-          <!-- Model Selector & Chunking Controls -->
           <div class="bg-slate-50/90 border border-slate-200/90 rounded-xl p-3.5 space-y-3">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <div>
-                <p class="text-xs font-bold text-navy">Model Whisper Lokal</p>
-                <p class="text-[11px] text-slate-500">Cache otomatis di browser (bisa <strong>offline</strong>).</p>
+                <label for="whisper-model" class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Model Whisper</label>
+                <select id="whisper-model" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs font-semibold text-navy focus:outline-none focus:ring-2 focus:ring-royal/30 focus:border-royal">
+                  <option value="Xenova/whisper-small" selected>Small (~240 MB) — Akurat ⭐</option>
+                  <option value="Xenova/whisper-medium">Medium (~770 MB) — Maksimal</option>
+                  <option value="Xenova/whisper-base">Base (~75 MB) — Seimbang</option>
+                  <option value="Xenova/whisper-tiny">Tiny (~40 MB) — Cepat</option>
+                </select>
               </div>
-              <select id="whisper-model" class="rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs font-semibold text-navy focus:outline-none focus:ring-2 focus:ring-royal/30 focus:border-royal">
-                <option value="Xenova/whisper-small" selected>Whisper Small (~240 MB) — Akurat ⭐</option>
-                <option value="Xenova/whisper-medium">Whisper Medium (~770 MB) — Sangat Akurat</option>
-                <option value="Xenova/whisper-base">Whisper Base (~75 MB) — Seimbang</option>
-                <option value="Xenova/whisper-tiny">Whisper Tiny (~40 MB) — Cepat</option>
-              </select>
+              <div>
+                <label for="compute-device" class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Akselerasi</label>
+                <select id="compute-device" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs font-semibold text-navy focus:outline-none focus:ring-2 focus:ring-royal/30 focus:border-royal">
+                  <option value="auto" selected>Auto (WebGPU → CPU)</option>
+                  <option value="webgpu">WebGPU (GPU Cepat)</option>
+                  <option value="wasm">CPU / WASM (Stabil)</option>
+                </select>
+              </div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 border-t border-slate-200/70">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2 border-t border-slate-200/70">
               <div>
-                <label for="chunk-duration" class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Potongan Audio (Chunk)</label>
+                <label for="chunk-duration" class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Chunk (Detik)</label>
                 <select id="chunk-duration" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-navy">
-                  <option value="20">20 detik (Sangat stabil)</option>
-                  <option value="25" selected>25 detik (Rekomendasi)</option>
-                  <option value="30">30 detik (Cepat)</option>
+                  <option value="20">20s (Stabil)</option>
+                  <option value="25" selected>25s (Ideal)</option>
+                  <option value="30">30s (Cepat)</option>
                 </select>
               </div>
               <div>
-                <label for="overlap-duration" class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Overlap Antar Potongan</label>
+                <label for="overlap-duration" class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Overlap</label>
                 <select id="overlap-duration" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-navy">
                   <option value="2">2 detik</option>
-                  <option value="3" selected>3 detik (Anti-terpotong)</option>
-                  <option value="4">4 detik (Paling aman)</option>
+                  <option value="3" selected>3 detik</option>
+                  <option value="4">4 detik</option>
                 </select>
+              </div>
+              <div class="flex items-end">
+                <label class="w-full inline-flex items-center gap-2 cursor-pointer select-none bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 hover:bg-slate-50 transition" title="Lewati potongan audio yang hening agar lebih cepat dan bebas halusinasi">
+                  <input id="vad-toggle" type="checkbox" checked class="w-3.5 h-3.5 rounded accent-teal cursor-pointer" />
+                  <span class="text-[11px] font-semibold text-navy leading-tight">Skip Hening</span>
+                </label>
               </div>
             </div>
 
@@ -237,7 +245,7 @@
                 <p class="text-sm font-semibold text-navy">
                   <span class="text-royal underline">Pilih file MP3 / WAV / MP4</span> atau tarik ke sini
                 </p>
-                <p id="media-file-info" class="text-xs text-slate-500 mt-1">Mendukung audio panjang dengan sistem pemotongan otomatis (16 kHz mono)</p>
+                <p id="media-file-info" class="text-xs text-slate-500 mt-1">Berjalan di Web Worker terpisah — UI tetap lancar untuk audio panjang</p>
               </div>
             </div>
           </div>
@@ -249,34 +257,33 @@
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
                 </svg>
-                <span id="btn-transcribe-text">Mulai Transkripsi Akurat (Whisper AI)</span>
+                <span id="btn-transcribe-text">Mulai Transkripsi Akurat (Worker AI)</span>
               </button>
               <button id="btn-cancel-ai" type="button" class="hidden py-3 px-4 rounded-xl bg-red-50 text-red-600 border border-red-200 text-sm font-bold hover:bg-red-100 transition cursor-pointer">
                 Stop
               </button>
             </div>
 
-            <!-- Status / Progress Box -->
             <div id="ai-progress-box" class="hidden rounded-xl border border-slate-200 bg-slate-50 p-3.5 space-y-2">
               <div class="flex items-center justify-between text-xs">
-                <span id="ai-status-label" class="font-semibold text-navy">Menyiapkan model...</span>
+                <span id="ai-status-label" class="font-semibold text-navy">Menyiapkan Web Worker...</span>
                 <span id="ai-progress-pct" class="font-mono font-bold text-royal">0%</span>
               </div>
               <div class="w-full h-2 rounded-full bg-slate-200 overflow-hidden">
                 <div id="ai-progress-bar" class="h-full bg-royal transition-all duration-200 rounded-full" style="width: 0%"></div>
               </div>
-              <p id="ai-status-detail" class="text-[11px] text-slate-500">Proses berjalan bertahap di perangkat Anda. Hasil sementara akan langsung muncul di panel kanan.</p>
+              <p id="ai-status-detail" class="text-[11px] text-slate-500">Proses berjalan di background thread.</p>
             </div>
           </div>
 
-          <!-- Accuracy Tips Card -->
           <div class="mt-auto rounded-xl bg-teal/5 border border-teal/20 p-3.5 text-xs text-slate-700 space-y-1">
             <p class="font-bold text-teal flex items-center gap-1.5">
-              <span>🎯</span> Pembaruan Audio Panjang v3.1:
+              <span>⚡</span> Arsitektur v3.2 (GitHub Pages Ready):
             </p>
             <ul class="list-disc list-inside space-y-0.5 text-[11px] text-slate-600">
-              <li>Audio panjang otomatis dipotong per <strong>25 detik</strong> dengan <strong>overlap 3 detik</strong> agar anti-crash dan kata di jeda tidak terpotong.</li>
-              <li>Hasil JSON &amp; SRT diperbarui <strong>secara live</strong> setiap satu potongan selesai ditranskrip.</li>
+              <li><strong>Web Worker (`worker.js`):</strong> Mencegah tab browser macet saat memproses audio panjang.</li>
+              <li><strong>WebGPU + CPU Fallback:</strong> Otomatis memakai GPU bila tersedia.</li>
+              <li><strong>Skip Hening (VAD):</strong> Melewati bagian audio diam agar lebih cepat &amp; minim halusinasi.</li>
             </ul>
           </div>
         </div>
@@ -354,7 +361,6 @@
           </div>
         </div>
 
-        <!-- Tabs: JSON Preview vs Cue Timeline -->
         <div class="flex items-center justify-between gap-2 flex-wrap">
           <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl w-fit">
             <button id="tab-json" type="button" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-white text-navy shadow-sm transition cursor-pointer">
@@ -369,7 +375,6 @@
           </span>
         </div>
 
-        <!-- View 1: Syntax Highlighted JSON Preview -->
         <div id="view-json" class="flex-1 flex flex-col rounded-xl overflow-hidden border border-slate-800 bg-[#0F172A] min-h-[380px]">
           <div class="flex items-center justify-between px-4 py-2.5 bg-slate-900 border-b border-slate-800 text-[11px] font-mono text-slate-400">
             <div class="flex items-center gap-2">
@@ -388,7 +393,6 @@
 }</pre>
         </div>
 
-        <!-- View 2: Visual Cue Timeline Checker -->
         <div id="view-timeline" class="hidden flex-1 rounded-xl border border-slate-200/90 bg-slate-50/70 p-3 overflow-auto max-h-[560px] min-h-[380px] space-y-2">
           <div class="text-xs text-slate-400 text-center py-12">Belum ada data subtitle untuk ditampilkan.</div>
         </div>
@@ -396,781 +400,13 @@
     </div>
   </main>
 
-  <!-- Footer -->
   <footer class="bg-white border-t border-slate-200/80 mt-auto">
     <div class="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] sm:text-xs text-slate-500">
-      <p><strong class="text-navy">SubSync v3.1 AI</strong> — Transkripsi Whisper Lokal (Chunked Long Audio) &amp; Konverter SRT ke Motion JSON.</p>
+      <p><strong class="text-navy">SubSync v3.2 AI</strong> — Web Worker + WebGPU + VAD Long Audio Transcriber.</p>
       <p>Privasi penuh: audio, video, dan subtitle diproses 100% di browser Anda.</p>
     </div>
   </footer>
 
-  <!-- Main Script (ES Module for Transformers.js) -->
-  <script type="module">
-    import { pipeline, env } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.3.3';
-
-    env.allowLocalModels = false;
-
-    const SAMPLE_SRT = `1
-00:00:00,120 --> 00:00:03,260
-(Disalin oleh TurboScribe. Tingkatkan ke Tanpa Batas untuk menghapus pesan ini.) Hasil uji homogenitas Levene gagal?
-
-2
-00:00:03,600 --> 00:00:06,900
-Eits, jangan langsung panik dan turun ke uji Kruskal-Wallis!
-
-3
-00:00:07,250 --> 00:00:12,100
-Kalau datamu masih berdistribusi normal tetapi sebarannya tidak seragam,
-
-4
-00:00:12,350 --> 00:00:16,800
-gunakan Welch's ANOVA yang otomatis menyesuaikan bobot dan derajat bebasnya.`;
-
-    // ---------- DOM Refs ----------
-    const elInputTabAi = document.getElementById('input-tab-ai');
-    const elInputTabSrt = document.getElementById('input-tab-srt');
-    const elPanelAi = document.getElementById('panel-input-ai');
-    const elPanelSrt = document.getElementById('panel-input-srt');
-
-    const elWhisperModel = document.getElementById('whisper-model');
-    const elChunkDuration = document.getElementById('chunk-duration');
-    const elOverlapDuration = document.getElementById('overlap-duration');
-    const elContextPrompt = document.getElementById('context-prompt');
-    const elMediaDropZone = document.getElementById('media-drop-zone');
-    const elMediaFileInput = document.getElementById('media-file-input');
-    const elMediaFileInfo = document.getElementById('media-file-info');
-    const elBtnTranscribe = document.getElementById('btn-transcribe');
-    const elBtnTranscribeText = document.getElementById('btn-transcribe-text');
-    const elBtnCancelAi = document.getElementById('btn-cancel-ai');
-    const elAiProgressBox = document.getElementById('ai-progress-box');
-    const elAiStatusLabel = document.getElementById('ai-status-label');
-    const elAiProgressPct = document.getElementById('ai-progress-pct');
-    const elAiProgressBar = document.getElementById('ai-progress-bar');
-    const elAiStatusDetail = document.getElementById('ai-status-detail');
-
-    const elSrtInput = document.getElementById('srt-input');
-    const elJsonOutput = document.getElementById('json-output');
-    const elViewJson = document.getElementById('view-json');
-    const elViewTimeline = document.getElementById('view-timeline');
-    const elTabJson = document.getElementById('tab-json');
-    const elTabTimeline = document.getElementById('tab-timeline');
-    const elTimestampSourceBadge = document.getElementById('timestamp-source-badge');
-
-    const elLangCode = document.getElementById('lang-code');
-    const elSpeakerId = document.getElementById('speaker-id');
-    const elSpeakerName = document.getElementById('speaker-name');
-    const elTimeOffset = document.getElementById('time-offset');
-    const elOffsetBadge = document.getElementById('offset-badge');
-    const elBtnOffsetMinus = document.getElementById('btn-offset-minus');
-    const elBtnOffsetPlus = document.getElementById('btn-offset-plus');
-    const elInterpolate = document.getElementById('interpolate-toggle');
-    const elAutoClean = document.getElementById('autoclean-toggle');
-
-    const elCleanBanner = document.getElementById('clean-banner');
-    const elCleanBannerText = document.getElementById('clean-banner-text');
-    const elParseStatus = document.getElementById('parse-status');
-
-    const elDropZone = document.getElementById('drop-zone');
-    const elFileInput = document.getElementById('file-input');
-    const elFileInfo = document.getElementById('file-info');
-    const elOutputFilename = document.getElementById('output-filename');
-    const elOutputModeBadge = document.getElementById('output-mode-badge');
-
-    const elStatCues = document.getElementById('stat-cues');
-    const elStatWords = document.getElementById('stat-words');
-    const elStatDuration = document.getElementById('stat-duration');
-
-    const elBtnSample = document.getElementById('btn-sample');
-    const elBtnClear = document.getElementById('btn-clear');
-    const elBtnCopy = document.getElementById('btn-copy');
-    const elBtnDownload = document.getElementById('btn-download');
-    const elBtnDownloadSrt = document.getElementById('btn-download-srt');
-
-    let selectedMediaFile = null;
-    let transcriberInstance = null;
-    let loadedModelId = null;
-    let cancelRequested = false;
-    let aiExactWords = null;
-    let aiExactCues = null;
-    let currentBaseName = 'output_motion';
-    let lastJsonString = '';
-    let lastSrtString = '';
-    let toastTimer = null;
-
-    // ---------- Toast ----------
-    function showToast(message, isError = false) {
-      const toast = document.getElementById('toast');
-      const inner = document.getElementById('toast-inner');
-      const icon = document.getElementById('toast-icon');
-      const msg = document.getElementById('toast-msg');
-
-      msg.textContent = message;
-      icon.textContent = isError ? '!' : '✓';
-      icon.className = isError
-        ? 'flex items-center justify-center w-5 h-5 rounded-full bg-white/20 text-white text-xs font-bold'
-        : 'flex items-center justify-center w-5 h-5 rounded-full bg-teal/25 text-teal-300 text-xs font-bold';
-      inner.className = isError
-        ? 'flex items-center gap-2.5 bg-red-600 text-white text-sm font-medium px-4 py-3 rounded-xl shadow-xl'
-        : 'flex items-center gap-2.5 bg-navy text-white text-sm font-medium px-4 py-3 rounded-xl shadow-xl border border-slate-700/80';
-
-      toast.classList.remove('hidden');
-      requestAnimationFrame(() => toast.classList.remove('translate-y-3', 'opacity-0'));
-
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        toast.classList.add('translate-y-3', 'opacity-0');
-        setTimeout(() => toast.classList.add('hidden'), 260);
-      }, 2800);
-    }
-
-    // ---------- Tabs ----------
-    function setInputTab(tab) {
-      if (tab === 'ai') {
-        elPanelAi.classList.remove('hidden');
-        elPanelSrt.classList.add('hidden');
-        elInputTabAi.className = 'text-xs font-semibold px-3 py-1.5 rounded-lg bg-white text-navy shadow-sm transition cursor-pointer';
-        elInputTabSrt.className = 'text-xs font-semibold px-3 py-1.5 rounded-lg text-slate-600 hover:text-navy transition cursor-pointer';
-      } else {
-        elPanelAi.classList.add('hidden');
-        elPanelSrt.classList.remove('hidden');
-        elInputTabSrt.className = 'text-xs font-semibold px-3 py-1.5 rounded-lg bg-white text-navy shadow-sm transition cursor-pointer';
-        elInputTabAi.className = 'text-xs font-semibold px-3 py-1.5 rounded-lg text-slate-600 hover:text-navy transition cursor-pointer';
-      }
-    }
-    elInputTabAi.addEventListener('click', () => setInputTab('ai'));
-    elInputTabSrt.addEventListener('click', () => setInputTab('srt'));
-
-    function setOutputTab(tab) {
-      if (tab === 'json') {
-        elViewJson.classList.remove('hidden');
-        elViewTimeline.classList.add('hidden');
-        elTabJson.className = 'text-xs font-semibold px-3 py-1.5 rounded-lg bg-white text-navy shadow-sm transition cursor-pointer';
-        elTabTimeline.className = 'text-xs font-semibold px-3 py-1.5 rounded-lg text-slate-600 hover:text-navy transition cursor-pointer';
-      } else {
-        elViewJson.classList.add('hidden');
-        elViewTimeline.classList.remove('hidden');
-        elTabTimeline.className = 'text-xs font-semibold px-3 py-1.5 rounded-lg bg-white text-navy shadow-sm transition cursor-pointer';
-        elTabJson.className = 'text-xs font-semibold px-3 py-1.5 rounded-lg text-slate-600 hover:text-navy transition cursor-pointer';
-      }
-    }
-    elTabJson.addEventListener('click', () => setOutputTab('json'));
-    elTabTimeline.addEventListener('click', () => setOutputTab('timeline'));
-
-    // ---------- Helpers ----------
-    function roundTime(val) {
-      return Math.max(0, Math.round(val * 1000) / 1000);
-    }
-
-    function formatSrtTimestamp(sec) {
-      const s = Math.max(0, sec);
-      const hrs = Math.floor(s / 3600);
-      const mins = Math.floor((s % 3600) / 60);
-      const secs = Math.floor(s % 60);
-      const ms = Math.round((s - Math.floor(s)) * 1000);
-      return `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')},${String(Math.min(ms, 999)).padStart(3, '0')}`;
-    }
-
-    function formatDisplayTime(sec) {
-      const m = Math.floor(sec / 60);
-      const s = (sec % 60).toFixed(2).padStart(5, '0');
-      return `${String(m).padStart(2, '0')}:${s}`;
-    }
-
-    function parseSrtTime(timeStr) {
-      const clean = timeStr.trim().replace(',', '.');
-      const parts = clean.split(':');
-      if (parts.length !== 3) return 0;
-      return (parseFloat(parts[0]) || 0) * 3600 + (parseFloat(parts[1]) || 0) * 60 + (parseFloat(parts[2]) || 0);
-    }
-
-    function escapeHtml(str) {
-      return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-    }
-
-    function highlightJson(jsonStr) {
-      const escaped = escapeHtml(jsonStr);
-      return escaped.replace(
-        /("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g,
-        (match) => {
-          let cls = 'json-number';
-          if (/^"/.test(match)) cls = /:$/.test(match) ? 'json-key' : 'json-string';
-          return `<span class="${cls}">${match}</span>`;
-        }
-      );
-    }
-
-    function cleanWatermark(text) {
-      let cleaned = text;
-      let removed = false;
-      const patterns = [
-        /\(\s*Disalin oleh TurboScribe[\s\S]*?\)/gi,
-        /\(\s*Transcribed by TurboScribe[\s\S]*?\)/gi,
-        /\(\s*Generated by[\s\S]*?\)/gi,
-      ];
-      for (const regex of patterns) {
-        if (regex.test(cleaned)) {
-          removed = true;
-          cleaned = cleaned.replace(regex, '');
-        }
-      }
-      return { text: cleaned.replace(/\s+/g, ' ').trim(), removed };
-    }
-
-    function cuesToSrtString(cues) {
-      return cues.map((c, idx) =>
-        `${idx + 1}\n${formatSrtTimestamp(c.start_time)} --> ${formatSrtTimestamp(c.end_time)}\n${c.text}`
-      ).join('\n\n');
-    }
-
-    // ---------- Decode Audio/Video (MP3/WAV/MP4) to 16kHz Mono Float32Array ----------
-    async function decodeMediaTo16kMono(file) {
-      const arrayBuffer = await file.arrayBuffer();
-      const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      const decoded = await audioCtx.decodeAudioData(arrayBuffer);
-      await audioCtx.close();
-
-      const targetSampleRate = 16000;
-      const length = Math.ceil(decoded.duration * targetSampleRate);
-      const offlineCtx = new OfflineAudioContext(1, length, targetSampleRate);
-      const source = offlineCtx.createBufferSource();
-      source.buffer = decoded;
-      source.connect(offlineCtx.destination);
-      source.start(0);
-      const rendered = await offlineCtx.startRendering();
-      return {
-        data: rendered.getChannelData(0),
-        sampleRate: targetSampleRate,
-        duration: decoded.duration
-      };
-    }
-
-    // ---------- Group Word Timestamps into Clean SRT Cues ----------
-    function groupWordsIntoCues(words, maxChars = 48, maxGapSec = 0.65) {
-      if (!words || words.length === 0) return [];
-      const cues = [];
-      let current = [];
-      let charLen = 0;
-
-      for (let i = 0; i < words.length; i++) {
-        const w = words[i];
-        const prev = current[current.length - 1];
-        const gap = prev ? (w.start_time - prev.end_time) : 0;
-
-        if (current.length > 0 && (charLen + w.text.length + 1 > maxChars || gap > maxGapSec || /[.!?]$/.test(prev.text))) {
-          cues.push({
-            start_time: current[0].start_time,
-            end_time: current[current.length - 1].end_time,
-            text: current.map(x => x.text).join(' ').trim()
-          });
-          current = [];
-          charLen = 0;
-        }
-        current.push(w);
-        charLen += w.text.length + 1;
-      }
-
-      if (current.length > 0) {
-        cues.push({
-          start_time: current[0].start_time,
-          end_time: current[current.length - 1].end_time,
-          text: current.map(x => x.text).join(' ').trim()
-        });
-      }
-      return cues;
-    }
-
-    // ---------- Run Whisper AI with Manual Sliding Window Chunking ----------
-    async function runTranscription() {
-      if (!selectedMediaFile) return;
-
-      const modelId = elWhisperModel.value;
-      const chunkSec = parseInt(elChunkDuration.value, 10) || 25;
-      const overlapSec = Math.min(parseInt(elOverlapDuration.value, 10) || 3, Math.floor(chunkSec / 3));
-      const langMap = { ind: 'indonesian', eng: 'english', jpn: 'japanese', msa: 'malay', auto: null };
-      const whisperLang = langMap[elLangCode.value] ?? 'indonesian';
-      const contextHint = elContextPrompt.value.trim();
-
-      cancelRequested = false;
-      elBtnTranscribe.disabled = true;
-      elBtnCancelAi.classList.remove('hidden');
-      elBtnTranscribeText.textContent = 'Sedang memproses...';
-      elAiProgressBox.classList.remove('hidden');
-      elAiProgressBar.style.width = '3%';
-      elAiProgressPct.textContent = '3%';
-      elAiStatusLabel.textContent = 'Mengekstrak audio (16 kHz mono)...';
-      elAiStatusDetail.textContent = `Membaca ${selectedMediaFile.name}`;
-
-      try {
-        const { data: audioData, sampleRate, duration } = await decodeMediaTo16kMono(selectedMediaFile);
-
-        if (!transcriberInstance || loadedModelId !== modelId) {
-          elAiStatusLabel.textContent = `Memuat model ${modelId.split('/')[1]}...`;
-          elAiStatusDetail.textContent = 'Pengunduhan hanya sekali & disimpan di cache browser.';
-
-          transcriberInstance = await pipeline('automatic-speech-recognition', modelId, {
-            progress_callback: (info) => {
-              if (info.status === 'progress' && typeof info.progress === 'number') {
-                const pct = Math.min(95, Math.round(info.progress));
-                elAiProgressBar.style.width = `${pct}%`;
-                elAiProgressPct.textContent = `${pct}%`;
-                elAiStatusLabel.textContent = `Mengunduh model AI (${pct}%)...`;
-                if (info.file) elAiStatusDetail.textContent = info.file;
-              } else if (info.status === 'ready') {
-                elAiStatusLabel.textContent = 'Model siap! Memulai transkripsi bertahap...';
-              }
-            }
-          });
-          loadedModelId = modelId;
-        }
-
-        // Prepare sliding window chunks
-        const stepSec = chunkSec - overlapSec;
-        const totalChunks = Math.max(1, Math.ceil((duration - overlapSec) / stepSec));
-        const allWords = [];
-        currentBaseName = selectedMediaFile.name.replace(/\.[^/.]+$/, '').replace(/\s+/g, '_') || 'output_motion';
-
-        // Reset live output
-        aiExactWords = [];
-        aiExactCues = [];
-
-        for (let i = 0; i < totalChunks; i++) {
-          if (cancelRequested) {
-            showToast('Transkripsi dihentikan. Hasil sementara tetap disimpan.');
-            break;
-          }
-
-          const startSec = i * stepSec;
-          const endSec = Math.min(startSec + chunkSec, duration);
-          const startSample = Math.floor(startSec * sampleRate);
-          const endSample = Math.floor(endSec * sampleRate);
-          const chunkAudio = audioData.subarray(startSample, endSample);
-
-          const pct = Math.round(((i) / totalChunks) * 100);
-          elAiProgressBar.style.width = `${Math.max(5, pct)}%`;
-          elAiProgressPct.textContent = `${pct}%`;
-          elAiStatusLabel.textContent = `Bagian ${i + 1} / ${totalChunks} (${formatDisplayTime(startSec)} – ${formatDisplayTime(endSec)})`;
-          elAiStatusDetail.textContent = `Total durasi audio: ${formatDisplayTime(duration)} • ${allWords.length} kata terkumpul`;
-
-          // Give UI thread a tiny breath
-          await new Promise(r => setTimeout(r, 15));
-
-          const options = {
-            language: whisperLang,
-            task: 'transcribe',
-            return_timestamps: 'word',
-            temperature: 0,
-            no_repeat_ngram_size: 3,
-          };
-          if (contextHint) {
-            options.prompt = contextHint;
-          }
-
-          const result = await transcriberInstance(chunkAudio, options);
-          const chunks = result.chunks || [];
-
-          // Keep zone avoids duplicating words in overlap regions
-          const keepStart = i === 0 ? startSec : startSec + (overlapSec * 0.5);
-          const keepEnd = i === totalChunks - 1 ? endSec + 1 : endSec - (overlapSec * 0.5);
-
-          for (const ch of chunks) {
-            const wordText = (ch.text || '').trim();
-            if (!wordText) continue;
-
-            const relStart = ch.timestamp?.[0] ?? 0;
-            const relEnd = ch.timestamp?.[1] ?? (relStart + 0.12);
-            const absStart = roundTime(startSec + relStart);
-            const absEnd = roundTime(Math.max(startSec + relEnd, absStart + 0.02));
-            const midPoint = (absStart + absEnd) / 2;
-
-            // Only keep words belonging to this chunk's non-overlapping zone
-            if (midPoint >= keepStart && midPoint < keepEnd) {
-              const prev = allWords[allWords.length - 1];
-              // Extra safety against exact duplicate word on boundary
-              if (prev && prev.text.toLowerCase() === wordText.toLowerCase() && Math.abs(absStart - prev.start_time) < 0.35) {
-                continue;
-              }
-              allWords.push({ text: wordText, start_time: absStart, end_time: absEnd });
-            }
-          }
-
-          // Live update UI after each chunk
-          if (allWords.length > 0) {
-            aiExactWords = [...allWords];
-            aiExactCues = groupWordsIntoCues(aiExactWords);
-            elSrtInput.value = cuesToSrtString(aiExactCues);
-            updateConversion();
-          }
-        }
-
-        if (!cancelRequested && allWords.length === 0) {
-          throw new Error('Tidak ada ucapan yang terdeteksi pada file audio.');
-        }
-
-        elAiProgressBar.style.width = '100%';
-        elAiProgressPct.textContent = cancelRequested ? 'Stop' : '100%';
-        elAiStatusLabel.textContent = cancelRequested ? 'Transkripsi dihentikan' : 'Transkripsi selesai!';
-        elAiStatusDetail.textContent = `${allWords.length} kata dengan timestamp asli berhasil diekstrak dari ${formatDisplayTime(duration)} audio.`;
-
-        if (!cancelRequested) {
-          showToast('Transkripsi audio panjang selesai! JSON & SRT siap diunduh.');
-        }
-      } catch (err) {
-        console.error(err);
-        elAiStatusLabel.textContent = 'Gagal memproses audio';
-        elAiStatusDetail.textContent = err.message || 'Pastikan file MP3/WAV/MP4 valid dan tidak korup.';
-        showToast(`Error: ${err.message || 'Gagal transkripsi'}`, true);
-      } finally {
-        elBtnTranscribe.disabled = false;
-        elBtnCancelAi.classList.add('hidden');
-        elBtnTranscribeText.textContent = 'Mulai Transkripsi Akurat (Whisper AI)';
-      }
-    }
-
-    elBtnCancelAi.addEventListener('click', () => {
-      cancelRequested = true;
-      elBtnCancelAi.disabled = true;
-      elAiStatusLabel.textContent = 'Menghentikan setelah potongan ini selesai...';
-      setTimeout(() => { elBtnCancelAi.disabled = false; }, 1000);
-    });
-
-    // ---------- Media File Selection ----------
-    function selectMediaFile(file) {
-      if (!file) return;
-      selectedMediaFile = file;
-      const sizeMb = (file.size / (1024 * 1024)).toFixed(2);
-      elMediaFileInfo.textContent = `File siap: ${file.name} (${sizeMb} MB)`;
-      elBtnTranscribe.disabled = false;
-      showToast(`File ${file.name} siap ditranskrip`);
-    }
-
-    elMediaDropZone.addEventListener('click', () => elMediaFileInput.click());
-    elMediaFileInput.addEventListener('change', (e) => selectMediaFile(e.target.files[0]));
-    elMediaDropZone.addEventListener('dragover', (e) => { e.preventDefault(); elMediaDropZone.classList.add('drop-active'); });
-    elMediaDropZone.addEventListener('dragleave', () => elMediaDropZone.classList.remove('drop-active'));
-    elMediaDropZone.addEventListener('drop', (e) => {
-      e.preventDefault();
-      elMediaDropZone.classList.remove('drop-active');
-      if (e.dataTransfer.files?.length > 0) selectMediaFile(e.dataTransfer.files[0]);
-    });
-    elBtnTranscribe.addEventListener('click', runTranscription);
-
-    // ---------- Parse SRT ----------
-    function parseSrt(raw) {
-      if (!raw || !raw.trim()) return { cues: [], watermarkRemovedCount: 0 };
-      const offsetSec = (parseFloat(elTimeOffset.value) || 0) / 1000;
-      const shouldClean = elAutoClean.checked;
-      const normalized = raw.replace(/^\uFEFF/, '').replace(/\r\n/g, '\n').replace(/\r/g, '\n').trim();
-      const blocks = normalized.split(/\n\s*\n/);
-      const cues = [];
-      let watermarkRemovedCount = 0;
-
-      for (const block of blocks) {
-        const lines = block.split('\n').map(l => l.trim()).filter(Boolean);
-        if (lines.length < 2) continue;
-        const timeLineIdx = lines.findIndex(l => l.includes('-->'));
-        if (timeLineIdx === -1) continue;
-        const timeParts = lines[timeLineIdx].split('-->');
-        if (timeParts.length !== 2) continue;
-
-        const rawStart = parseSrtTime(timeParts[0]) + offsetSec;
-        const rawEnd = parseSrtTime(timeParts[1]) + offsetSec;
-        const startTime = roundTime(rawStart);
-        const endTime = roundTime(Math.max(rawEnd, rawStart + 0.05));
-
-        let text = lines.slice(timeLineIdx + 1).join(' ').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
-        if (shouldClean) {
-          const result = cleanWatermark(text);
-          if (result.removed) watermarkRemovedCount++;
-          text = result.text;
-        }
-        if (!text) continue;
-        cues.push({ start_time: startTime, end_time: Math.max(endTime, roundTime(startTime + 0.05)), text });
-      }
-      return { cues, watermarkRemovedCount };
-    }
-
-    // ---------- Build ElevenLabs-Compatible JSON ----------
-    function buildMotionJson(cues, usingNativeAi) {
-      const langCode = elLangCode.value || 'ind';
-      const speakerId = elSpeakerId.value.trim() || 'speaker_0';
-      const speakerName = elSpeakerName.value.trim() || 'Speaker 0';
-      const interpolate = elInterpolate.checked;
-      const offsetSec = (parseFloat(elTimeOffset.value) || 0) / 1000;
-
-      elOutputModeBadge.textContent = interpolate ? 'word-level' : 'cue-level';
-
-      if (usingNativeAi && aiExactWords && aiExactWords.length > 0 && interpolate) {
-        const wordsArray = [];
-        const shifted = aiExactWords.map(w => ({
-          text: w.text,
-          start_time: roundTime(w.start_time + offsetSec),
-          end_time: roundTime(Math.max(w.end_time + offsetSec, w.start_time + offsetSec + 0.01))
-        }));
-
-        shifted.forEach((w, idx) => {
-          wordsArray.push(w);
-          if (idx < shifted.length - 1) {
-            wordsArray.push({
-              text: ' ',
-              start_time: w.end_time,
-              end_time: Math.max(shifted[idx + 1].start_time, w.end_time)
-            });
-          }
-        });
-
-        const fullText = shifted.map(w => w.text).join(' ');
-        const startT = shifted[0].start_time;
-        const endT = shifted[shifted.length - 1].end_time;
-
-        return {
-          json: {
-            language_code: langCode,
-            segments: [{
-              text: fullText,
-              start_time: startT,
-              end_time: endT,
-              speaker: { id: speakerId, name: speakerName },
-              words: wordsArray
-            }]
-          },
-          wordCount: shifted.length,
-          duration: roundTime(endT - startT)
-        };
-      }
-
-      if (cues.length === 0) {
-        return { json: { language_code: langCode, segments: [] }, wordCount: 0, duration: 0 };
-      }
-
-      const fullText = cues.map(c => c.text).join(' ');
-      const overallStart = cues[0].start_time;
-      const overallEnd = cues[cues.length - 1].end_time;
-      let totalWords = 0;
-
-      if (interpolate) {
-        const wordsArray = [];
-        cues.forEach((cue, cueIdx) => {
-          const cueWords = cue.text.split(/\s+/).filter(Boolean);
-          if (cueWords.length === 0) return;
-          const cueDuration = cue.end_time - cue.start_time;
-          const weights = cueWords.map(w => Math.max(w.length, 2));
-          const totalWeight = weights.reduce((a, b) => a + b, 0);
-          let cursor = cue.start_time;
-
-          cueWords.forEach((word, wIdx) => {
-            totalWords++;
-            const portion = (weights[wIdx] / totalWeight) * cueDuration;
-            const wordStart = roundTime(cursor);
-            const wordEnd = (wIdx === cueWords.length - 1) ? roundTime(cue.end_time) : roundTime(cursor + portion);
-            wordsArray.push({ text: word, start_time: wordStart, end_time: Math.max(wordEnd, wordStart) });
-            if (wIdx < cueWords.length - 1) {
-              wordsArray.push({ text: ' ', start_time: Math.max(wordEnd, wordStart), end_time: Math.max(wordEnd, wordStart) });
-            }
-            cursor += portion;
-          });
-
-          if (cueIdx < cues.length - 1) {
-            const nextStart = cues[cueIdx + 1].start_time;
-            wordsArray.push({ text: ' ', start_time: roundTime(cue.end_time), end_time: roundTime(Math.max(nextStart, cue.end_time)) });
-          }
-        });
-
-        return {
-          json: {
-            language_code: langCode,
-            segments: [{
-              text: fullText,
-              start_time: overallStart,
-              end_time: overallEnd,
-              speaker: { id: speakerId, name: speakerName },
-              words: wordsArray
-            }]
-          },
-          wordCount: totalWords,
-          duration: roundTime(overallEnd - overallStart)
-        };
-      } else {
-        const segments = cues.map(c => {
-          totalWords += c.text.split(/\s+/).filter(Boolean).length;
-          return { text: c.text, start_time: c.start_time, end_time: c.end_time, speaker: { id: speakerId, name: speakerName } };
-        });
-        return { json: { language_code: langCode, segments }, wordCount: totalWords, duration: roundTime(overallEnd - overallStart) };
-      }
-    }
-
-    function renderTimeline(cues) {
-      if (cues.length === 0) {
-        elViewTimeline.innerHTML = '<div class="text-xs text-slate-400 text-center py-12">Belum ada data subtitle untuk ditampilkan.</div>';
-        return;
-      }
-      elViewTimeline.innerHTML = cues.map((cue, idx) => `
-        <div class="bg-white border border-slate-200/80 rounded-xl p-3 flex items-start gap-3 hover:border-royal/40 transition">
-          <span class="shrink-0 text-[10px] font-bold font-mono bg-slate-100 text-slate-600 px-2 py-1 rounded-md">#${idx + 1}</span>
-          <div class="min-w-0 flex-1">
-            <div class="flex items-center gap-2 text-[11px] font-mono text-royal font-semibold mb-1">
-              <span>${formatDisplayTime(cue.start_time)}</span>
-              <span class="text-slate-300">→</span>
-              <span>${formatDisplayTime(cue.end_time)}</span>
-              <span class="text-slate-400 font-normal">(${roundTime(cue.end_time - cue.start_time).toFixed(2)}s)</span>
-            </div>
-            <p class="text-xs text-navy leading-relaxed">${escapeHtml(cue.text)}</p>
-          </div>
-        </div>
-      `).join('');
-    }
-
-    function updateConversion() {
-      const offsetVal = parseInt(elTimeOffset.value, 10) || 0;
-      elOffsetBadge.textContent = `${offsetVal > 0 ? '+' : ''}${offsetVal} ms`;
-
-      const { cues, watermarkRemovedCount } = parseSrt(elSrtInput.value);
-      const usingNativeAi = Boolean(aiExactWords && aiExactWords.length > 0);
-      const { json, wordCount, duration } = buildMotionJson(cues, usingNativeAi);
-
-      lastJsonString = JSON.stringify(json, null, 2);
-      lastSrtString = cuesToSrtString(cues);
-
-      if (lastJsonString.length < 180000) {
-        elJsonOutput.innerHTML = highlightJson(lastJsonString);
-      } else {
-        elJsonOutput.textContent = lastJsonString;
-      }
-
-      renderTimeline(cues);
-      elStatCues.textContent = cues.length;
-      elStatWords.textContent = wordCount;
-      elStatDuration.textContent = `${duration.toFixed(1)}s`;
-      elOutputFilename.textContent = `${currentBaseName}.json`;
-
-      if (usingNativeAi) {
-        elTimestampSourceBadge.textContent = '✨ Native Whisper AI Timestamps';
-        elTimestampSourceBadge.className = 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-teal/15 text-teal';
-      } else if (cues.length > 0) {
-        elTimestampSourceBadge.textContent = 'SRT Interpolasi';
-        elTimestampSourceBadge.className = 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-royal/10 text-royal';
-      } else {
-        elTimestampSourceBadge.textContent = 'Menunggu data';
-        elTimestampSourceBadge.className = 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600';
-      }
-
-      if (cues.length > 0) {
-        elParseStatus.textContent = `Valid • ${cues.length} cue`;
-        elParseStatus.className = 'text-[11px] font-semibold text-emerald-600';
-      } else {
-        elParseStatus.textContent = elSrtInput.value.trim() ? 'Format SRT belum dikenali' : 'Menunggu input';
-        elParseStatus.className = elSrtInput.value.trim() ? 'text-[11px] font-semibold text-red-500' : 'text-[11px] font-medium text-slate-400';
-      }
-
-      if (watermarkRemovedCount > 0) {
-        elCleanBanner.classList.remove('hidden');
-        elCleanBannerText.textContent = `${watermarkRemovedCount} watermark transkripsi terdeteksi dan otomatis dihapus.`;
-      } else {
-        elCleanBanner.classList.add('hidden');
-      }
-    }
-
-    // ---------- Manual SRT Events ----------
-    function handleSrtFile(file) {
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        aiExactWords = null;
-        aiExactCues = null;
-        elSrtInput.value = e.target.result || '';
-        currentBaseName = file.name.replace(/\.[^/.]+$/, '').replace(/\s+/g, '_') || 'output_motion';
-        elFileInfo.textContent = `File aktif: ${file.name}`;
-        updateConversion();
-        showToast(`Berhasil memuat ${file.name}`);
-      };
-      reader.readAsText(file, 'utf-8');
-    }
-
-    elSrtInput.addEventListener('input', () => {
-      aiExactWords = null;
-      aiExactCues = null;
-      updateConversion();
-    });
-
-    [elLangCode, elSpeakerId, elSpeakerName, elTimeOffset, elInterpolate, elAutoClean].forEach(el => {
-      el.addEventListener('input', updateConversion);
-      el.addEventListener('change', updateConversion);
-    });
-
-    elBtnOffsetMinus.addEventListener('click', () => { elTimeOffset.value = (parseInt(elTimeOffset.value, 10) || 0) - 100; updateConversion(); });
-    elBtnOffsetPlus.addEventListener('click', () => { elTimeOffset.value = (parseInt(elTimeOffset.value, 10) || 0) + 100; updateConversion(); });
-
-    elDropZone.addEventListener('click', () => elFileInput.click());
-    elFileInput.addEventListener('change', (e) => handleSrtFile(e.target.files[0]));
-    elDropZone.addEventListener('dragover', (e) => { e.preventDefault(); elDropZone.classList.add('drop-active'); });
-    elDropZone.addEventListener('dragleave', () => elDropZone.classList.remove('drop-active'));
-    elDropZone.addEventListener('drop', (e) => {
-      e.preventDefault();
-      elDropZone.classList.remove('drop-active');
-      if (e.dataTransfer.files?.length > 0) handleSrtFile(e.dataTransfer.files[0]);
-    });
-
-    elBtnSample.addEventListener('click', () => {
-      aiExactWords = null;
-      aiExactCues = null;
-      elSrtInput.value = SAMPLE_SRT;
-      currentBaseName = 'contoh_welchs_anova';
-      elFileInfo.textContent = 'Contoh SRT dimuat (termasuk uji watermark)';
-      updateConversion();
-      showToast('Contoh SRT dimuat!');
-    });
-
-    elBtnClear.addEventListener('click', () => {
-      aiExactWords = null;
-      aiExactCues = null;
-      elSrtInput.value = '';
-      elFileInput.value = '';
-      elTimeOffset.value = 0;
-      currentBaseName = 'output_motion';
-      elFileInfo.textContent = 'Mendukung SRT standar (HH:MM:SS,mmm --> HH:MM:SS,mmm)';
-      updateConversion();
-      showToast('Workspace dibersihkan');
-    });
-
-    // ---------- Copy & Downloads ----------
-    elBtnCopy.addEventListener('click', async () => {
-      if (!lastJsonString) return showToast('Tidak ada JSON untuk disalin', true);
-      try {
-        if (navigator.clipboard?.writeText) {
-          await navigator.clipboard.writeText(lastJsonString);
-        } else {
-          const ta = document.createElement('textarea');
-          ta.value = lastJsonString;
-          ta.style.position = 'fixed';
-          ta.style.opacity = '0';
-          document.body.appendChild(ta);
-          ta.select();
-          document.execCommand('copy');
-          document.body.removeChild(ta);
-        }
-        showToast('JSON berhasil disalin!');
-      } catch {
-        showToast('Gagal menyalin JSON.', true);
-      }
-    });
-
-    function triggerDownload(content, filename, mime) {
-      if (!content) return showToast('Tidak ada data untuk diunduh', true);
-      const blob = new Blob([content], { type: mime });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      showToast(`Mengunduh ${filename}`);
-    }
-
-    elBtnDownload.addEventListener('click', () => triggerDownload(lastJsonString, `${currentBaseName}.json`, 'application/json;charset=utf-8'));
-    elBtnDownloadSrt.addEventListener('click', () => triggerDownload(lastSrtString, `${currentBaseName}.srt`, 'text/plain;charset=utf-8'));
-
-    updateConversion();
-  </script>
+  <script type="module" src="./app.js"></script>
 </body>
 </html>
