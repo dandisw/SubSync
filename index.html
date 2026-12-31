@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SubSync v3.0 — Audio/Video AI Transcriber & SRT to Motion JSON</title>
+  <title>SubSync v3.1 — Audio/Video AI Transcriber & SRT to Motion JSON</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -72,7 +72,7 @@
         <div>
           <div class="flex items-center gap-2">
             <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-navy leading-none">SubSync</h1>
-            <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-royal/10 text-royal">v3.0 AI</span>
+            <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-royal/10 text-royal">v3.1 Long Audio</span>
           </div>
           <p class="text-[11px] sm:text-xs text-slate-500 mt-0.5 hidden sm:block">Audio/Video (MP3/WAV/MP4) &amp; SRT to Motion JSON Converter</p>
         </div>
@@ -162,7 +162,7 @@
               <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-navy text-white text-xs font-bold">1</span>
               Sumber Data Input
             </h2>
-            <p class="text-xs text-slate-500 mt-0.5 ml-8">Transkrip MP3/WAV/MP4 dengan AI Lokal atau import SRT</p>
+            <p class="text-xs text-slate-500 mt-0.5 ml-8">Transkrip audio panjang MP3/WAV/MP4 atau import SRT</p>
           </div>
           <!-- Input Mode Switcher -->
           <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
@@ -177,24 +177,58 @@
 
         <!-- MODE A: AI Audio/Video Transcriber -->
         <div id="panel-input-ai" class="flex-1 flex flex-col gap-3.5">
-          <!-- Model Selector -->
-          <div class="bg-slate-50/90 border border-slate-200/90 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <p class="text-xs font-bold text-navy">Model Whisper Lokal (Akurasi Tinggi)</p>
-              <p class="text-[11px] text-slate-500">Download sekali ke cache browser, selanjutnya bisa <strong>offline</strong>.</p>
+          <!-- Model Selector & Chunking Controls -->
+          <div class="bg-slate-50/90 border border-slate-200/90 rounded-xl p-3.5 space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+              <div>
+                <p class="text-xs font-bold text-navy">Model Whisper Lokal</p>
+                <p class="text-[11px] text-slate-500">Cache otomatis di browser (bisa <strong>offline</strong>).</p>
+              </div>
+              <select id="whisper-model" class="rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs font-semibold text-navy focus:outline-none focus:ring-2 focus:ring-royal/30 focus:border-royal">
+                <option value="Xenova/whisper-small" selected>Whisper Small (~240 MB) — Akurat ⭐</option>
+                <option value="Xenova/whisper-medium">Whisper Medium (~770 MB) — Sangat Akurat</option>
+                <option value="Xenova/whisper-base">Whisper Base (~75 MB) — Seimbang</option>
+                <option value="Xenova/whisper-tiny">Whisper Tiny (~40 MB) — Cepat</option>
+              </select>
             </div>
-            <select id="whisper-model" class="rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs font-semibold text-navy focus:outline-none focus:ring-2 focus:ring-royal/30 focus:border-royal">
-              <option value="Xenova/whisper-small" selected>Whisper Small (~240 MB) — Akurat ⭐</option>
-              <option value="Xenova/whisper-base">Whisper Base (~75 MB) — Seimbang</option>
-              <option value="Xenova/whisper-tiny">Whisper Tiny (~40 MB) — Cepat</option>
-            </select>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 border-t border-slate-200/70">
+              <div>
+                <label for="chunk-duration" class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Potongan Audio (Chunk)</label>
+                <select id="chunk-duration" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-navy">
+                  <option value="20">20 detik (Sangat stabil)</option>
+                  <option value="25" selected>25 detik (Rekomendasi)</option>
+                  <option value="30">30 detik (Cepat)</option>
+                </select>
+              </div>
+              <div>
+                <label for="overlap-duration" class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Overlap Antar Potongan</label>
+                <select id="overlap-duration" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-navy">
+                  <option value="2">2 detik</option>
+                  <option value="3" selected>3 detik (Anti-terpotong)</option>
+                  <option value="4">4 detik (Paling aman)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="pt-1">
+              <label for="context-prompt" class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+                Kata Kunci / Istilah Teknis (Opsional)
+              </label>
+              <input
+                id="context-prompt"
+                type="text"
+                placeholder="Contoh: ANOVA, Welch, Shapiro-Wilk, qPCR, FCR, SGR, bioflok"
+                class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-navy placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-royal/30 focus:border-royal"
+              />
+            </div>
           </div>
 
           <!-- Audio/Video Drop Zone -->
-          <div id="media-drop-zone" class="border-2 border-dashed border-royal/40 bg-royal/[0.02] rounded-xl p-6 text-center transition cursor-pointer hover:border-royal hover:bg-royal/[0.05]">
-            <input id="media-file-input" type="file" accept="audio/*,video/mp4,.mp3,.wav,.mp4,.m4a,.ogg" class="hidden" />
-            <div class="flex flex-col items-center gap-2.5">
-              <div class="w-12 h-12 rounded-2xl bg-royal/10 text-royal flex items-center justify-center">
+          <div id="media-drop-zone" class="border-2 border-dashed border-royal/40 bg-royal/[0.02] rounded-xl p-5 text-center transition cursor-pointer hover:border-royal hover:bg-royal/[0.05]">
+            <input id="media-file-input" type="file" accept="audio/*,video/mp4,.mp3,.wav,.mp4,.m4a,.ogg,.webm" class="hidden" />
+            <div class="flex flex-col items-center gap-2">
+              <div class="w-11 h-11 rounded-2xl bg-royal/10 text-royal flex items-center justify-center">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
                 </svg>
@@ -203,19 +237,24 @@
                 <p class="text-sm font-semibold text-navy">
                   <span class="text-royal underline">Pilih file MP3 / WAV / MP4</span> atau tarik ke sini
                 </p>
-                <p id="media-file-info" class="text-xs text-slate-500 mt-1">Audio diekstrak lokal di browser (16 kHz mono) dengan word-level timestamp asli</p>
+                <p id="media-file-info" class="text-xs text-slate-500 mt-1">Mendukung audio panjang dengan sistem pemotongan otomatis (16 kHz mono)</p>
               </div>
             </div>
           </div>
 
-          <!-- Start Transcribe Button & Progress -->
+          <!-- Action Buttons & Progress -->
           <div class="space-y-3">
-            <button id="btn-transcribe" type="button" disabled class="w-full py-3 px-4 rounded-xl bg-royal text-white text-sm font-bold shadow-sm hover:bg-blue-700 disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed transition flex items-center justify-center gap-2 cursor-pointer">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
-              </svg>
-              <span id="btn-transcribe-text">Mulai Transkripsi Akurat (Whisper AI)</span>
-            </button>
+            <div class="flex items-center gap-2">
+              <button id="btn-transcribe" type="button" disabled class="flex-1 py-3 px-4 rounded-xl bg-royal text-white text-sm font-bold shadow-sm hover:bg-blue-700 disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed transition flex items-center justify-center gap-2 cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                </svg>
+                <span id="btn-transcribe-text">Mulai Transkripsi Akurat (Whisper AI)</span>
+              </button>
+              <button id="btn-cancel-ai" type="button" class="hidden py-3 px-4 rounded-xl bg-red-50 text-red-600 border border-red-200 text-sm font-bold hover:bg-red-100 transition cursor-pointer">
+                Stop
+              </button>
+            </div>
 
             <!-- Status / Progress Box -->
             <div id="ai-progress-box" class="hidden rounded-xl border border-slate-200 bg-slate-50 p-3.5 space-y-2">
@@ -226,18 +265,18 @@
               <div class="w-full h-2 rounded-full bg-slate-200 overflow-hidden">
                 <div id="ai-progress-bar" class="h-full bg-royal transition-all duration-200 rounded-full" style="width: 0%"></div>
               </div>
-              <p id="ai-status-detail" class="text-[11px] text-slate-500">Proses berjalan di CPU/RAM perangkat Anda. Mohon tunggu hingga selesai.</p>
+              <p id="ai-status-detail" class="text-[11px] text-slate-500">Proses berjalan bertahap di perangkat Anda. Hasil sementara akan langsung muncul di panel kanan.</p>
             </div>
           </div>
 
           <!-- Accuracy Tips Card -->
           <div class="mt-auto rounded-xl bg-teal/5 border border-teal/20 p-3.5 text-xs text-slate-700 space-y-1">
             <p class="font-bold text-teal flex items-center gap-1.5">
-              <span>🎯</span> Tips Akurasi Maksimal:
+              <span>🎯</span> Pembaruan Audio Panjang v3.1:
             </p>
             <ul class="list-disc list-inside space-y-0.5 text-[11px] text-slate-600">
-              <li>Pilih <strong>Whisper Small</strong> untuk hasil bahasa Indonesia &amp; istilah teknis terbaik (ANOVA, qPCR, FCR, SGR).</li>
-              <li>Setelah selesai, kamu bisa langsung klik <strong>Download .srt</strong> maupun <strong>Download .json</strong>.</li>
+              <li>Audio panjang otomatis dipotong per <strong>25 detik</strong> dengan <strong>overlap 3 detik</strong> agar anti-crash dan kata di jeda tidak terpotong.</li>
+              <li>Hasil JSON &amp; SRT diperbarui <strong>secara live</strong> setiap satu potongan selesai ditranskrip.</li>
             </ul>
           </div>
         </div>
@@ -360,7 +399,7 @@
   <!-- Footer -->
   <footer class="bg-white border-t border-slate-200/80 mt-auto">
     <div class="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] sm:text-xs text-slate-500">
-      <p><strong class="text-navy">SubSync v3.0 AI</strong> — Transkripsi Whisper Lokal &amp; Konverter SRT ke Motion JSON.</p>
+      <p><strong class="text-navy">SubSync v3.1 AI</strong> — Transkripsi Whisper Lokal (Chunked Long Audio) &amp; Konverter SRT ke Motion JSON.</p>
       <p>Privasi penuh: audio, video, dan subtitle diproses 100% di browser Anda.</p>
     </div>
   </footer>
@@ -394,11 +433,15 @@ gunakan Welch's ANOVA yang otomatis menyesuaikan bobot dan derajat bebasnya.`;
     const elPanelSrt = document.getElementById('panel-input-srt');
 
     const elWhisperModel = document.getElementById('whisper-model');
+    const elChunkDuration = document.getElementById('chunk-duration');
+    const elOverlapDuration = document.getElementById('overlap-duration');
+    const elContextPrompt = document.getElementById('context-prompt');
     const elMediaDropZone = document.getElementById('media-drop-zone');
     const elMediaFileInput = document.getElementById('media-file-input');
     const elMediaFileInfo = document.getElementById('media-file-info');
     const elBtnTranscribe = document.getElementById('btn-transcribe');
     const elBtnTranscribeText = document.getElementById('btn-transcribe-text');
+    const elBtnCancelAi = document.getElementById('btn-cancel-ai');
     const elAiProgressBox = document.getElementById('ai-progress-box');
     const elAiStatusLabel = document.getElementById('ai-status-label');
     const elAiProgressPct = document.getElementById('ai-progress-pct');
@@ -446,7 +489,8 @@ gunakan Welch's ANOVA yang otomatis menyesuaikan bobot dan derajat bebasnya.`;
     let selectedMediaFile = null;
     let transcriberInstance = null;
     let loadedModelId = null;
-    let aiExactWords = null; // Stores native Whisper word-level timestamps
+    let cancelRequested = false;
+    let aiExactWords = null;
     let aiExactCues = null;
     let currentBaseName = 'output_motion';
     let lastJsonString = '';
@@ -593,7 +637,11 @@ gunakan Welch's ANOVA yang otomatis menyesuaikan bobot dan derajat bebasnya.`;
       source.connect(offlineCtx.destination);
       source.start(0);
       const rendered = await offlineCtx.startRendering();
-      return rendered.getChannelData(0);
+      return {
+        data: rendered.getChannelData(0),
+        sampleRate: targetSampleRate,
+        duration: decoded.duration
+      };
     }
 
     // ---------- Group Word Timestamps into Clean SRT Cues ----------
@@ -631,28 +679,33 @@ gunakan Welch's ANOVA yang otomatis menyesuaikan bobot dan derajat bebasnya.`;
       return cues;
     }
 
-    // ---------- Run Whisper AI Locally ----------
+    // ---------- Run Whisper AI with Manual Sliding Window Chunking ----------
     async function runTranscription() {
       if (!selectedMediaFile) return;
 
       const modelId = elWhisperModel.value;
+      const chunkSec = parseInt(elChunkDuration.value, 10) || 25;
+      const overlapSec = Math.min(parseInt(elOverlapDuration.value, 10) || 3, Math.floor(chunkSec / 3));
       const langMap = { ind: 'indonesian', eng: 'english', jpn: 'japanese', msa: 'malay', auto: null };
       const whisperLang = langMap[elLangCode.value] ?? 'indonesian';
+      const contextHint = elContextPrompt.value.trim();
 
+      cancelRequested = false;
       elBtnTranscribe.disabled = true;
+      elBtnCancelAi.classList.remove('hidden');
       elBtnTranscribeText.textContent = 'Sedang memproses...';
       elAiProgressBox.classList.remove('hidden');
-      elAiProgressBar.style.width = '5%';
-      elAiProgressPct.textContent = '5%';
-      elAiStatusLabel.textContent = 'Mengekstrak audio dari file (16 kHz mono)...';
+      elAiProgressBar.style.width = '3%';
+      elAiProgressPct.textContent = '3%';
+      elAiStatusLabel.textContent = 'Mengekstrak audio (16 kHz mono)...';
       elAiStatusDetail.textContent = `Membaca ${selectedMediaFile.name}`;
 
       try {
-        const audioData = await decodeMediaTo16kMono(selectedMediaFile);
+        const { data: audioData, sampleRate, duration } = await decodeMediaTo16kMono(selectedMediaFile);
 
         if (!transcriberInstance || loadedModelId !== modelId) {
           elAiStatusLabel.textContent = `Memuat model ${modelId.split('/')[1]}...`;
-          elAiStatusDetail.textContent = 'Pengunduhan hanya dilakukan sekali dan akan disimpan di cache browser.';
+          elAiStatusDetail.textContent = 'Pengunduhan hanya sekali & disimpan di cache browser.';
 
           transcriberInstance = await pipeline('automatic-speech-recognition', modelId, {
             progress_callback: (info) => {
@@ -663,51 +716,104 @@ gunakan Welch's ANOVA yang otomatis menyesuaikan bobot dan derajat bebasnya.`;
                 elAiStatusLabel.textContent = `Mengunduh model AI (${pct}%)...`;
                 if (info.file) elAiStatusDetail.textContent = info.file;
               } else if (info.status === 'ready') {
-                elAiStatusLabel.textContent = 'Model siap! Menjalankan transkripsi presisi...';
+                elAiStatusLabel.textContent = 'Model siap! Memulai transkripsi bertahap...';
               }
             }
           });
           loadedModelId = modelId;
         }
 
-        elAiProgressBar.style.width = '100%';
-        elAiProgressPct.textContent = 'Proses';
-        elAiStatusLabel.textContent = 'Mentranskrip audio (word-level timestamp)...';
-        elAiStatusDetail.textContent = 'Untuk akurasi maksimal, proses ini dapat memakan waktu beberapa puluh detik hingga beberapa menit.';
+        // Prepare sliding window chunks
+        const stepSec = chunkSec - overlapSec;
+        const totalChunks = Math.max(1, Math.ceil((duration - overlapSec) / stepSec));
+        const allWords = [];
+        currentBaseName = selectedMediaFile.name.replace(/\.[^/.]+$/, '').replace(/\s+/g, '_') || 'output_motion';
 
-        const result = await transcriberInstance(audioData, {
-          chunk_length_s: 30,
-          stride_length_s: 5,
-          language: whisperLang,
-          task: 'transcribe',
-          return_timestamps: 'word'
-        });
+        // Reset live output
+        aiExactWords = [];
+        aiExactCues = [];
 
-        const chunks = result.chunks || [];
-        const nativeWords = [];
-        for (const ch of chunks) {
-          const wordText = (ch.text || '').trim();
-          if (!wordText) continue;
-          const start = roundTime(ch.timestamp?.[0] ?? 0);
-          const end = roundTime(Math.max(ch.timestamp?.[1] ?? start + 0.1, start + 0.02));
-          nativeWords.push({ text: wordText, start_time: start, end_time: end });
+        for (let i = 0; i < totalChunks; i++) {
+          if (cancelRequested) {
+            showToast('Transkripsi dihentikan. Hasil sementara tetap disimpan.');
+            break;
+          }
+
+          const startSec = i * stepSec;
+          const endSec = Math.min(startSec + chunkSec, duration);
+          const startSample = Math.floor(startSec * sampleRate);
+          const endSample = Math.floor(endSec * sampleRate);
+          const chunkAudio = audioData.subarray(startSample, endSample);
+
+          const pct = Math.round(((i) / totalChunks) * 100);
+          elAiProgressBar.style.width = `${Math.max(5, pct)}%`;
+          elAiProgressPct.textContent = `${pct}%`;
+          elAiStatusLabel.textContent = `Bagian ${i + 1} / ${totalChunks} (${formatDisplayTime(startSec)} – ${formatDisplayTime(endSec)})`;
+          elAiStatusDetail.textContent = `Total durasi audio: ${formatDisplayTime(duration)} • ${allWords.length} kata terkumpul`;
+
+          // Give UI thread a tiny breath
+          await new Promise(r => setTimeout(r, 15));
+
+          const options = {
+            language: whisperLang,
+            task: 'transcribe',
+            return_timestamps: 'word',
+            temperature: 0,
+            no_repeat_ngram_size: 3,
+          };
+          if (contextHint) {
+            options.prompt = contextHint;
+          }
+
+          const result = await transcriberInstance(chunkAudio, options);
+          const chunks = result.chunks || [];
+
+          // Keep zone avoids duplicating words in overlap regions
+          const keepStart = i === 0 ? startSec : startSec + (overlapSec * 0.5);
+          const keepEnd = i === totalChunks - 1 ? endSec + 1 : endSec - (overlapSec * 0.5);
+
+          for (const ch of chunks) {
+            const wordText = (ch.text || '').trim();
+            if (!wordText) continue;
+
+            const relStart = ch.timestamp?.[0] ?? 0;
+            const relEnd = ch.timestamp?.[1] ?? (relStart + 0.12);
+            const absStart = roundTime(startSec + relStart);
+            const absEnd = roundTime(Math.max(startSec + relEnd, absStart + 0.02));
+            const midPoint = (absStart + absEnd) / 2;
+
+            // Only keep words belonging to this chunk's non-overlapping zone
+            if (midPoint >= keepStart && midPoint < keepEnd) {
+              const prev = allWords[allWords.length - 1];
+              // Extra safety against exact duplicate word on boundary
+              if (prev && prev.text.toLowerCase() === wordText.toLowerCase() && Math.abs(absStart - prev.start_time) < 0.35) {
+                continue;
+              }
+              allWords.push({ text: wordText, start_time: absStart, end_time: absEnd });
+            }
+          }
+
+          // Live update UI after each chunk
+          if (allWords.length > 0) {
+            aiExactWords = [...allWords];
+            aiExactCues = groupWordsIntoCues(aiExactWords);
+            elSrtInput.value = cuesToSrtString(aiExactCues);
+            updateConversion();
+          }
         }
 
-        if (nativeWords.length === 0) {
+        if (!cancelRequested && allWords.length === 0) {
           throw new Error('Tidak ada ucapan yang terdeteksi pada file audio.');
         }
 
-        aiExactWords = nativeWords;
-        aiExactCues = groupWordsIntoCues(nativeWords);
-        elSrtInput.value = cuesToSrtString(aiExactCues);
-        currentBaseName = selectedMediaFile.name.replace(/\.[^/.]+$/, '').replace(/\s+/g, '_') || 'output_motion';
+        elAiProgressBar.style.width = '100%';
+        elAiProgressPct.textContent = cancelRequested ? 'Stop' : '100%';
+        elAiStatusLabel.textContent = cancelRequested ? 'Transkripsi dihentikan' : 'Transkripsi selesai!';
+        elAiStatusDetail.textContent = `${allWords.length} kata dengan timestamp asli berhasil diekstrak dari ${formatDisplayTime(duration)} audio.`;
 
-        elAiStatusLabel.textContent = 'Transkripsi selesai!';
-        elAiProgressPct.textContent = '100%';
-        elAiStatusDetail.textContent = `${nativeWords.length} kata dengan timestamp asli berhasil diekstrak.`;
-
-        updateConversion();
-        showToast('Transkripsi AI selesai! JSON & SRT siap diunduh.');
+        if (!cancelRequested) {
+          showToast('Transkripsi audio panjang selesai! JSON & SRT siap diunduh.');
+        }
       } catch (err) {
         console.error(err);
         elAiStatusLabel.textContent = 'Gagal memproses audio';
@@ -715,9 +821,17 @@ gunakan Welch's ANOVA yang otomatis menyesuaikan bobot dan derajat bebasnya.`;
         showToast(`Error: ${err.message || 'Gagal transkripsi'}`, true);
       } finally {
         elBtnTranscribe.disabled = false;
+        elBtnCancelAi.classList.add('hidden');
         elBtnTranscribeText.textContent = 'Mulai Transkripsi Akurat (Whisper AI)';
       }
     }
+
+    elBtnCancelAi.addEventListener('click', () => {
+      cancelRequested = true;
+      elBtnCancelAi.disabled = true;
+      elAiStatusLabel.textContent = 'Menghentikan setelah potongan ini selesai...';
+      setTimeout(() => { elBtnCancelAi.disabled = false; }, 1000);
+    });
 
     // ---------- Media File Selection ----------
     function selectMediaFile(file) {
@@ -972,7 +1086,6 @@ gunakan Welch's ANOVA yang otomatis menyesuaikan bobot dan derajat bebasnya.`;
     }
 
     elSrtInput.addEventListener('input', () => {
-      // If user edits SRT text manually, switch to SRT interpolation so edits take effect
       aiExactWords = null;
       aiExactCues = null;
       updateConversion();
