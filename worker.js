@@ -42,7 +42,7 @@ async function loadModel(modelId, preferredDevice = 'auto') {
 
   const buildOptions = (device) => ({
     device,
-    dtype: device === 'webgpu' ? { encoder_model: 'fp32', decoder_model_merged: 'q4' } : 'q8',
+    dtype: device === 'webgpu' ? { encoder_model: 'q8', decoder_model_merged: 'q4' } : 'q8',
     progress_callback: (info) => {
       if (info.status === 'progress' && typeof info.progress === 'number') {
         const pct = Math.min(95, Math.round(info.progress));
